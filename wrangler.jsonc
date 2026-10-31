@@ -1,0 +1,42 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jingyu-crystal",
+  "account_id": "fe3ac91349f9f979f66e79fac2bbd3c3",
+  "compatibility_date": "2026-10-12",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "main": "./worker/index.ts",
+  "assets": {
+    "directory": "dist/client",
+    "not_found_handling": "none",
+    "binding": "ASSETS"
+  },
+  "routes": [
+    {
+      "pattern": "chaoyuan.icu/*",
+      "zone_name": "chaoyuan.icu"
+    },
+    {
+      "pattern": "www.chaoyuan.icu/*",
+      "zone_name": "chaoyuan.icu"
+    },
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "jingyu-db",
+      "database_id": "c7fe0332-dbba-4e44-b2cf-3dd9b62621bb"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "jingyu-media"
+    }
+  ],
+  "images": {
+    "binding": "IMAGES"
+  }
+}

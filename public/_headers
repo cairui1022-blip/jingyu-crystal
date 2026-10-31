@@ -1,0 +1,7 @@
+/assets/uploaded/*
+  Cache-Control: no-cache
+/assets/optimized/*
+  Cache-Control: public, max-age=31536000, immutable
+  X-Content-Type-Options: nosniff
+/favicon.png
+  Cache-Control: public, max-age=86400

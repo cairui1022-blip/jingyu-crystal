@@ -1,0 +1,40 @@
+.phone-frame .bracelet-preview { position:relative; width:100%; height:auto!important; aspect-ratio:1; margin:8px 0 12px; border-radius:24px; isolation:isolate; overflow:visible; background:radial-gradient(circle at 45% 42%,#fff 0,#fff 60%,#fcfafb 100%); }
+.bracelet-cord { position:absolute; border:1.5px solid #d3c5d8; border-radius:50%; transform:translate(-50%,-50%); opacity:.7; }
+.bracelet-link { position:absolute; height:1.5px; background:#c4a270; transform-origin:0 50%; }
+.bracelet-piece { position:absolute; transform:translate(-50%,-50%); z-index:2; filter:drop-shadow(0 2px 1.5px rgba(71,47,51,.14)); }
+.bracelet-piece.pendant,.bracelet-piece.extension { z-index:3; }
+.bracelet-piece.selected,.bracelet-piece.locked { z-index:6; }
+.bracelet-art { position:absolute; inset:0; display:block; pointer-events:none; }
+.bracelet-preview .bracelet-art img { position:absolute; max-width:none; object-fit:fill; border:0; border-radius:0; margin:0; filter:none; pointer-events:none; }
+.bracelet-preview :is(.stage-bead,.stage-part) { position:absolute; left:50%; top:50%; width:44px; height:44px; transform:translate(-50%,-50%); border:0; padding:0; border-radius:50%; background:transparent; box-shadow:none; animation:none; z-index:5; }
+.bracelet-preview .stage-bead.selected { box-shadow:0 0 0 1px #72567d; background:rgba(114,86,125,.07); }
+.bracelet-preview .stage-part.selected { box-shadow:0 0 0 1px #9a7954; background:rgba(154,121,84,.07); }
+/* touch-action:none lives on the pieces, not the whole stage: a touch that
+   starts on a bead/part must not scroll the page (it drags the piece), while a
+   touch on the empty stage must still be able to scroll the DIY page. */
+.bracelet-preview.draggable .bracelet-piece { touch-action:none; }
+.bracelet-piece.lifted { z-index:20; transform:translate(-50%,-50%) scale(1.18); filter:drop-shadow(0 6px 8px rgba(71,47,51,.28)); }
+.bracelet-preview.draggable :is(.stage-bead,.stage-part) { cursor:grab; }
+.bracelet-preview.dragging,.bracelet-preview.dragging :is(.stage-bead,.stage-part) { cursor:grabbing; }
+.bracelet-preview .stage-bead.locked { box-shadow:0 0 0 1px #9a7954; background:rgba(154,121,84,.07); }
+.piece-marker { position:absolute; right:-2px; bottom:-2px; width:16px; height:16px; display:grid; place-items:center; background:#fffdfb; border:1px solid #d7cfca; border-radius:50%; color: #51463d; pointer-events:none; }
+.piece-marker .ui-icon { width:11px; height:11px; }
+.bracelet-center { position:absolute; transform:translate(-50%,-50%); width:38%; text-align:center; display:grid; gap:5px; z-index:8; pointer-events:none; }
+.bracelet-center strong { color: #51463d; font-size:14px; line-height:1.5; }
+.bracelet-center :is(span,small) { color: #75695e; font-size:12px; line-height:1.55; }
+.bracelet-package-note { position:absolute; right:12px; bottom:8px; font-size:11px; color: #75695e; }
+.phone-frame .product-design { background:#fff; }
+.phone-frame .product-design .bracelet-preview { width:100%;height:100%!important;aspect-ratio:1;margin:0;transform:none;overflow:visible;border-radius:0; }
+.phone-frame .product-design .bracelet-preview .bracelet-center,.phone-frame .product-design .bracelet-preview .bracelet-package-note { display:none; }
+.product-design .bracelet-piece { filter:drop-shadow(0 1px 1px rgba(71,47,51,.1)); }
+.product-design .bracelet-cord { border-width:1px; }
+.product-design .bracelet-link { height:1px; }
+.phone-frame .generated-result>.bracelet-preview { margin-top:14px; }
+.phone-frame .preview-block .bracelet-preview { margin:0; }
+.scheme-card .bracelet-preview { margin:0; }
+.scheme-card .bracelet-center { display:none; }
+.phone-frame .bracelet-preview:is(.white-product-preview,.preview-stage) { margin:0; border-radius:0; background:#fff; }
+:is(.white-product-preview,.preview-stage) .bracelet-center,:is(.white-product-preview,.preview-stage) .bracelet-package-note { display:none; }
+@media(max-width:360px){.bracelet-center strong{font-size:13px}.bracelet-center :is(span,small){font-size:11px}}
+
+.phone-frame .saved-design .product-design,.phone-frame .design-card .product-design{width:86px;height:86px;flex-shrink:0;overflow:visible;border-radius:12px}.phone-frame .saved-design .product-design{width:66px;height:66px}

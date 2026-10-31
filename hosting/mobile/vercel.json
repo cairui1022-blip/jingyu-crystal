@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "",
+  "installCommand": "",
+  "fluid": true,
+  "functions": { "api/gateway.mjs": { "maxDuration": 150 } },
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/gateway?path=$1" }]
+}
