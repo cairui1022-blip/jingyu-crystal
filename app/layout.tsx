@@ -4,7 +4,7 @@ import "./globals.css";
 // vinext 0.0.50 omits viewportFit. Emit one complete tag in the layout instead.
 export const viewport: Viewport = { width: undefined, initialScale: undefined };
 
-const SITE_URL = "https://chaoyuan.icu";
+const SITE_URL = process.env.SITE_URL || "https://chaoyuan.icu";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

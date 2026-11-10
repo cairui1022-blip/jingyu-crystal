@@ -7,12 +7,13 @@ import { fixture } from "./fixture.mjs";
 const manifest=JSON.parse(await readFile(new URL("../lib/asset-manifest.json",import.meta.url),"utf8"));
 const publicFile=source=>new URL(`../public${source}`,import.meta.url);
 
-test("critical home and navigation icons are embedded raster images",async()=>{
+test("critical home and navigation icons are optimized raster files",async()=>{
   const paths=["01-brand-crystal","07-feature-icon-1","08-feature-icon-2","09-feature-icon-3","11-feature-icon-5","19-bottom-nav-1","20-bottom-nav-2","21-bottom-nav-3","23-bottom-nav-5"].map(name=>`/assets/uploaded/01-home/${name}.png`);
   paths.push("/assets/icons/01-ai-generating/03-step-crystal-energy.png","/assets/icons/02-crystal-detail-sheet/01-brand-crystal.png","/assets/icons/07-payment-success/04-timeline-making.png","/assets/icons/06-payment-sheet/06-security-shield.png");
   for(const source of paths){
-    const asset=manifest[source]; assert.ok(asset,source);assert.match(asset.src,/^data:image\/webp;base64,/);
-    const metadata=await sharp(Buffer.from(asset.src.split(",")[1],"base64")).metadata();
+    const asset=manifest[source]; assert.ok(asset,source);
+    assert.match(asset.src,/\/assets\/optimized\/.+-[a-f0-9]{12}\.webp$/);
+    const metadata=await sharp(await readFile(publicFile(asset.src))).metadata();
     assert.equal(metadata.format,"webp");assert.ok(metadata.width>0&&metadata.width<=96);assert.ok(metadata.height>0&&metadata.height<=96);
   }
 });
