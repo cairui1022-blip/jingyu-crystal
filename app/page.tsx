@@ -9,7 +9,8 @@ import { catalogVersion, accessoryCatalog, couponDiscount, couponMinimum, beadDi
 import { H5Dialog } from "./h5-dialog";
 import "./h5.css";
 import "./atelier.css";
-import type { GeneratedPlan, QuizAnswers } from "@/lib/ai-types";
+import type { BaziReading, GeneratedPlan, QuizAnswers } from "@/lib/ai-types";
+import { BEAD_ELEMENT, ELEMENT_COLORS, FIVE_ELEMENTS, type FiveElement } from "@/lib/bazi";
 import { hotProductScheme, inspirationBatch, inspirationTabs, schemePartPositions, type Scheme, type InspirationTab } from "@/lib/inspiration";
 import { useH5Navigation } from "./use-h5-navigation";
 import { ORDER_STATUS_LABELS, type OrderStatus } from "@/lib/order-status";
@@ -104,7 +105,7 @@ function AiQuiz({ back, generate, home, diy, mine, initial, inspiration, profile
     <section className="quiz-mini card"><h3>喜欢的颜色</h3><div className="color-row">{quizContent.colors.map((c) => <button aria-pressed={color === c} aria-label={`选择颜色 ${c}`} className={color === c ? "selected-color" : ""} onClick={() => setColor(c)} key={c} style={{background:c}} />)}<label className="color-picker" aria-label="自定义颜色"><UiIcon name="plus"/><input type="color" aria-label="自定义颜色" value={color} onChange={event => setColor(event.target.value)} /></label></div></section>
     <section className="quiz-mini card"><h3>手围尺寸</h3><div>{quizContent.wristSizes.map((v) => <button aria-pressed={wrist === v} onClick={() => setWrist(v)} className={wrist === v ? "selected" : ""} key={v}>{v}</button>)}</div></section>
     {wrist === "其他" && <label className="custom-wrist">手围（cm）<input type="number" min="10" max="25" step="0.5" value={customWrist} onChange={event => setCustomWrist(Number(event.target.value))} /></label>}
-    <section className="quiz-mini card"><h3>传统文化搭配参考（可选）</h3>{profile.birthDate?<><label className="culture-opt"><input type="checkbox" checked={cultureEnabled} onChange={event=>setCultureEnabled(event.target.checked)}/>结合已填写的出生资料</label><p className="muted">{profile.birthDate} · {profile.birthHour===undefined?"时辰未知，不推算时柱":"已填写时辰"} · 按北京时间解读</p></>:<button className="outline" onClick={mine}>去「我的信息」填写出生资料</button>}<p className="muted">仅作传统文化与审美参考，未来三个月为主题建议，不是运势预测或健康建议。不填写也可正常生成。</p></section>
+    <section className="quiz-mini card"><h3>传统文化搭配参考（可选）</h3>{profile.birthDate?<><label className="culture-opt"><input type="checkbox" checked={cultureEnabled} onChange={event=>setCultureEnabled(event.target.checked)}/>结合已填写的出生资料</label><p className="muted">{profile.birthDate} · {profile.birthHour===undefined?"时辰未知，不推算时柱":"已填写时辰"} · 按北京时间解读</p></>:<button className="outline" onClick={mine}>去「我的信息」填写出生资料</button>}<p className="muted">仅作传统文化与审美参考：给出五行喜用方向、推荐色系与未来三个月主题建议，不是运势预测或健康建议。不填写也可正常生成。</p></section>
     {validationError && <p className="quiz-error" role="alert">{validationError}</p>}
     <button className="plain-back" onClick={back}>返回</button>
     <div className="quiz-sticky"><span>已选 {selected.length} 项能量 · {style} · {wrist === "其他" ? `${customWrist}cm` : wrist}</span><PrimaryButton onClick={submit}>{quizContent.submitText.replace(/\s*[✨✦]+/gu, "")}</PrimaryButton></div>
@@ -112,19 +113,57 @@ function AiQuiz({ back, generate, home, diy, mine, initial, inspiration, profile
   </main>;
 }
 
-function AiResult({ back, edit, regenerate, plan, applying, applyError }: { back: () => void; edit: () => void; regenerate: () => void; plan: GeneratedPlan | null; applying:boolean; applyError:string }) {
+const ELEMENT_SWATCH: Record<FiveElement, string> = { 木: "#5f8f5a", 火: "#c05e5a", 土: "#c39a55", 金: "#a8adb6", 水: "#4d6f92" };
+const COLOR_HEX: Record<string, string> = {
+  黑: "#3a3b40", 蓝: "#4d6f92", 灰: "#a0a5ab",
+  青: "#4e7d6b", 绿: "#5f8f5a",
+  红: "#c05e5a", 橙: "#d08a4e", 紫: "#8a6fae",
+  黄: "#c9a24a", 棕: "#8a6a4f", 米: "#d9c9a6",
+  白: "#f4f2ee", 银: "#c3c7cd", 金: "#d4af5a",
+};
+
+function BaziPanel({ bazi }: { bazi: BaziReading }) {
+  const rows: Array<{ label: string; elements: FiveElement[]; tone: string }> = [
+    { label: "喜用", elements: bazi.favorable, tone: "fav" },
+    { label: "调候", elements: bazi.tiaohou, tone: "tiaohou" },
+    { label: "忌神", elements: bazi.taboo, tone: "avoid" },
+  ];
+  return <div className="bazi-panel">
+    <div className="bazi-head"><strong>日主 {bazi.dayMaster.stem}{bazi.dayMaster.element}</strong><span>{bazi.strength.level}</span></div>
+    <div className="element-bars">{FIVE_ELEMENTS.map(element => <div key={element} className="element-bar"><small>{element}</small><div className="element-track"><span style={{ width: `${bazi.elements[element]}%`, background: ELEMENT_SWATCH[element] }} /></div><em>{bazi.elements[element]}%</em>{element === bazi.dayMaster.element ? <i className="day-tag">日主</i> : null}</div>)}</div>
+    <div className="bazi-chips">{rows.map(row => <div key={row.label} className={`bazi-chip-row ${row.tone}`}><small>{row.label}</small>{row.elements.length ? row.elements.map(element => <span key={element} title={ELEMENT_COLORS[element].join("/")}>{element}<span className="color-dots">{ELEMENT_COLORS[element].map(color => <i key={color} style={{ background: COLOR_HEX[color] }} />)}</span></span>) : <span>无</span>}</div>)}</div>
+    {bazi.conflicts.map(item => <p key={item.element} className="bazi-conflict">{item.note}</p>)}
+    <p className="bazi-summary">{bazi.summary}</p>
+  </div>;
+}
+
+function AiResult({ back, edit, regenerate, save, saved, plan, applying, applyError, quizAnswers }: { back: () => void; edit: () => void; regenerate: () => void; save: () => void; saved: boolean; plan: GeneratedPlan | null; applying:boolean; applyError:string; quizAnswers: QuizAnswers | null }) {
   if (!plan) return <main className="screen result-screen"><Topbar title="AI 生成手串" onBack={back} /><section className="ai-empty card"><h2>还没有生成方案</h2><p>选择你的偏好，让 AI 为你搭配一条手串。</p><PrimaryButton onClick={back}>开始测评</PrimaryButton></section></main>;
+  const bazi = plan.cultureReading?.bazi;
+  const primaryBead = (() => {
+    if (!bazi) return undefined;
+    const counts = new Map<number, number>();
+    for (const id of plan.beads) counts.set(id, (counts.get(id) ?? 0) + 1);
+    const primaryId = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+    const detail = plan.beadDetails.find(item => item.beadId === primaryId);
+    if (!detail) return undefined;
+    return { name: detail.title, element: BEAD_ELEMENT[detail.title] };
+  })();
+  const matchNote = bazi && primaryBead?.element
+    ? (bazi.favorable.includes(primaryBead.element) ? "正合喜用方向" : bazi.tiaohou.includes(primaryBead.element) ? "取调候所需" : "")
+    : "";
   return <main className="screen result-screen generated-result">
     <Topbar title="AI 生成手串" onBack={back} />
-    <section className="result-heading"><h2>你的专属搭配已生成</h2><p>{plan.wristSize}cm 手围 · {plan.beads.length} 颗珠子</p></section>
+    <section className="result-heading"><h2>你的专属搭配已生成</h2>{quizAnswers&&<p className="result-prefs">你的偏好：{quizAnswers.energies.join("、")} · {quizAnswers.style}</p>}<p>{plan.wristSize}cm 手围 · {plan.beads.length} 颗珠子</p></section>
     <DesignMiniPreview beads={plan.beads} parts={plan.parts} partPositions={plan.partPositions} cord={plan.cord} catalog={plan.catalog}/>
-    <section className="result-name"><h2>{plan.title}</h2><button onClick={regenerate}><UiIcon name="refresh"/>重新生成</button></section>
+    {bazi&&<div className="match-strip"><UiIcon name="sparkle" /><div><small>为你匹配</small><p>日主{bazi.dayMaster.stem}{bazi.dayMaster.element} · {bazi.strength.level} · 喜用{bazi.favorable.join("、")}{primaryBead?` → 主珠 ${primaryBead.name}${matchNote?`，${matchNote}`:""}`:""}</p></div></div>}
+    <section className="result-name"><h2>{plan.title}</h2><div className="result-actions"><button onClick={regenerate}><UiIcon name="refresh"/>重新生成</button><button onClick={save} disabled={saved}>{saved?<><UiIcon name="check"/>已收藏</>:<><UiIcon name="heart"/>收藏</>}</button></div></section>
     <div className="tags">{plan.tags.map((tag,index)=><span key={`${tag}-${index}`}>{tag}</span>)}</div>
     <section className="explain-card card"><h3>搭配说明</h3><p>{plan.explanation}</p></section>
-    {plan.cultureReading&&<section className="culture-reading card"><h3>你的传统文化搭配参考</h3><p>{plan.cultureReading.summary}</p><div className="pillar-row">{[plan.cultureReading.calendar.yearPillar,plan.cultureReading.calendar.monthPillar,plan.cultureReading.calendar.dayPillar,plan.cultureReading.calendar.hourPillar||"时辰未知"].map((pillar,index)=><span key={index}>{["年柱","月柱","日柱","时柱"][index]}<strong>{pillar}</strong></span>)}</div>{plan.cultureReading.themes.map(theme=><article key={theme.month}><small>{theme.month}</small><h4>{theme.theme}</h4><p>{theme.suggestion}</p></article>)}<p className="tip">{plan.cultureReading.disclaimer}</p></section>}
+    {plan.cultureReading&&<section className="culture-reading card"><h3>你的传统文化搭配参考</h3><div className="pillar-row">{[plan.cultureReading.calendar.yearPillar,plan.cultureReading.calendar.monthPillar,plan.cultureReading.calendar.dayPillar,plan.cultureReading.calendar.hourPillar||"时辰未知"].map((pillar,index)=><span key={index}>{["年柱","月柱","日柱","时柱"][index]}<strong>{pillar}</strong></span>)}</div>{bazi&&<BaziPanel bazi={bazi}/>}<p>{plan.cultureReading.summary}</p>{plan.cultureReading.themes.map(theme=><article key={theme.month}><small>{theme.month}</small><h4>{theme.theme}</h4><p>{theme.suggestion}</p></article>)}<p className="tip">{plan.cultureReading.disclaimer} 水晶是提醒物，真正的开运是作息、选择与行动。</p></section>}
     <section className="crystal-composition"><header><h3>这套方案的珠子</h3><span>{plan.beadDetails.length} 种规格 · {plan.beads.length} 颗</span></header><div className="crystal-recommendations">{plan.beadDetails.map(item=><article key={item.beadId} className="crystal-recommendation card" data-bead-id={item.beadId}><Asset src={item.image} alt={`${item.title} ${item.size}`} /><div><h4>{item.title}</h4><strong>{item.size} × {item.count}</strong><span>{item.transparency}</span></div><p className="crystal-traits">{item.appearance} · {item.texture}</p><p className="crystal-symbolism">象征寓意：{item.symbolism}</p><p className="crystal-reason"><b>入选理由</b>{item.reason}</p></article>)}</div></section>
     {applyError&&<p className="ai-apply-error" role="alert">{applyError}</p>}
-    <footer className="result-footer"><div>方案总价：<strong>¥{plan.total.toFixed(2)}</strong><small>含珠子、配件和线材</small></div><PrimaryButton onClick={edit} disabled={applying}>{applying?"正在同步商品库…":"编辑这套方案"}</PrimaryButton></footer>
+    <footer className="result-footer"><div>方案总价：<strong>¥{plan.total.toFixed(2)}</strong><small>含珠子、配件和线材</small></div><PrimaryButton onClick={edit} disabled={applying}>{applying?"正在同步商品库…":"去定制"}</PrimaryButton></footer>
   </main>;
 }
 
@@ -340,7 +379,7 @@ function ProductPreview({ back, checkout, edit, beads, parts, partPositions, cor
     <footer className="preview-footer"><div className="preview-total">总价：<strong>¥{total.toFixed(2)}</strong></div><PrimaryButton onClick={confirmDesign}>下一步，填写定制信息</PrimaryButton></footer></main>;
 }
 
-function AiGenerating({ pending, error, retry, back }: { pending: boolean; error: string; retry: () => void; back: () => void }) {
+function AiGenerating({ pending, error, retry, back, culture }: { pending: boolean; error: string; retry: () => void; back: () => void; culture: boolean }) {
   const hero=useContent().home.heroImage;
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
@@ -353,7 +392,7 @@ function AiGenerating({ pending, error, retry, back }: { pending: boolean; error
     <section className="ai-hero"><Asset src={hero} alt="自然光下的水晶手串搭配" /></section>
     {pending ? <>
       <section className="center-copy"><h2>正在为你搭配手串</h2><p>按你的偏好选择珠子、配件和线材</p></section>
-      <section className="step-card card" role="status"><div className="process-row done"><Asset src={`${I}/01-ai-generating/02-step-parse-complete.png`} /><div><strong>测评已提交</strong><small>风格、颜色和手围已送达</small></div><span>✓</span></div><div className="process-line" /><div className="process-row active"><Asset src={`${I}/01-ai-generating/03-step-crystal-energy.png`} /><div><strong>正在生成方案</strong><small>搭配结果完成后会自动展示</small></div></div></section>
+      <section className="step-card card" role="status"><div className="process-row done"><Asset src={`${I}/01-ai-generating/02-step-parse-complete.png`} /><div><strong>测评已提交</strong><small>风格、颜色和手围已送达</small></div><span>✓</span></div><div className="process-line" />{culture&&<><div className="process-row done"><UiIcon name="ai" /><div><strong>五行喜用已解析</strong><small>按出生资料推算喜用方向</small></div><span>✓</span></div><div className="process-line" /></>}<div className="process-row active"><Asset src={`${I}/01-ai-generating/03-step-crystal-energy.png`} /><div><strong>正在生成方案</strong><small>搭配结果完成后会自动展示</small></div></div></section>
       <div className="ai-wait"><span className="ai-spinner" aria-hidden="true" /><p>已等待 {elapsed} 秒{elapsed > 20 ? "，请再稍等一会儿" : ""}</p><button onClick={back}>取消并返回测评</button></div>
     </> : <section className="ai-failure card"><h2>{error ? "暂时未能生成" : "请先完成测评"}</h2><p role={error ? "alert" : undefined}>{error || "选择你的偏好后即可生成手串方案。"}</p>{error && <PrimaryButton onClick={retry}>重新尝试</PrimaryButton>}<button className="plain-back" onClick={back}>返回修改偏好</button></section>}
   </main>;
@@ -743,7 +782,11 @@ function HomeExperience({ account, onAccountChange }: { account: SignedAccount |
   const submissionLock=useRef(false);
   const [orderSnapshot,setOrderSnapshot]=useState<PublicOrder|null>(null);
   const [submittedDesign,setSubmittedDesign]=useState<SavedDesign|null>(null);
-  const [aiPlan, setAiPlan] = useState<GeneratedPlan | null>(null);
+  const [aiPlan, setAiPlan] = useState<GeneratedPlan | null>(()=>readLocal("aiPlan",(value):value is GeneratedPlan=>{
+    if(!value||typeof value!=="object")return false;
+    const p=value as Record<string,unknown>;
+    return Array.isArray(p.beads)&&p.beads.length>0&&typeof p.catalogVersion==="string"&&!!p.catalog&&Array.isArray(p.beadDetails)&&typeof p.title==="string"&&typeof p.wristSize==="number";
+  }));
   const [aiState, setAiState] = useState<"idle" | "loading" | "error">("idle");
   const [aiError, setAiError] = useState("");
   const [planVariant, setPlanVariant] = useState(0);
@@ -756,6 +799,7 @@ function HomeExperience({ account, onAccountChange }: { account: SignedAccount |
   useEffect(()=>{saveJSON("design",{beads:diyDesign,parts:diyParts,partPositions:diyPartPositions,cord:diyCord,title:designTitle,titleTouched,wristSize,catalog:previewCatalog(content)},scope);},[diyDesign,diyParts,diyPartPositions,diyCord,designTitle,titleTouched,wristSize,content,scope]);
   useEffect(()=>{saveJSON("session",{addresses,index:addressIndex,coupons:claimedCoupons,orders:orderNos},scope);},[addresses,addressIndex,claimedCoupons,orderNos,scope]);
   useEffect(()=>{if(quizAnswers)saveJSON("quiz",quizAnswers,scope);},[quizAnswers,scope]);
+  useEffect(()=>{if(aiPlan)saveJSON("aiPlan",aiPlan,scope);},[aiPlan,scope]);
   const cancelGeneration = () => { aiRequest.current?.abort(); aiRequest.current = null; setAiState("idle"); goBack(); };
   const generatePlan = async (answers: QuizAnswers, variant = 0) => {
     aiRequest.current?.abort();applyRequest.current?.abort();applyRequest.current=null;setApplying(false);setApplyError("");
@@ -795,6 +839,8 @@ function HomeExperience({ account, onAccountChange }: { account: SignedAccount |
   };
   const leaveResult=()=>{applyRequest.current?.abort();applyRequest.current=null;setApplying(false);setApplyError("");goBack();};
   const regeneratePlan=()=>{ if(!quizAnswers){setPage(1);return;} const next=planVariant+1; setPlanVariant(next); void generatePlan(quizAnswers,next); };
+  const aiSaved=!!aiPlan&&works.some(work=>JSON.stringify([work.beads,work.parts,work.partPositions,work.cord,work.title])===JSON.stringify([aiPlan.beads,aiPlan.parts,aiPlan.partPositions,aiPlan.cord,aiPlan.title]));
+  const saveAiPlanToWorks=()=>{ if(!aiPlan||aiSaved)return; setWorks(old=>{ const work:StoredDesign={beads:[...aiPlan.beads],parts:[...aiPlan.parts],partPositions:[...aiPlan.partPositions],cord:aiPlan.cord,title:aiPlan.title,titleTouched:true,wristSize:aiPlan.wristSize,catalog:aiPlan.catalog,id:crypto.randomUUID(),updatedAt:Date.now()}; return [work,...old]; }); setToast("已收藏到我的作品"); };
   const openInspiration=()=>setPage(4);
   const [toast, setToast] = useState("");
   useEffect(() => {
@@ -854,8 +900,8 @@ function HomeExperience({ account, onAccountChange }: { account: SignedAccount |
   const view = [
     <OriginalHome product={index=>{const scheme=hotProductScheme(content,index);if(!scheme){setToast("这款水晶暂未上架，可先浏览其他灵感");setPage(4);return;}applyScheme(scheme,9);setToast("已打开同款白底成品预览，可编辑后定制");}} inspiration={openInspiration} key="home" start={() => setPage(1)} quiz={() => setPage(1)} diy={() => setPage(5)} recommendations={() => setPage(4)} designs={() => setPage(14)} gift={() => setPage(16)} />,
     <AiQuiz profile={profile} onDraft={setQuizAnswers} inspiration={openInspiration} key="quiz" back={goBack} generate={answers => { setPlanVariant(0); void generatePlan(answers, 0); }} initial={quizAnswers} home={() => setPage(0)} diy={() => setPage(5)} mine={() => setPage(14)} />,
-    <AiGenerating key={`ai-${aiState}`} pending={aiState === "loading"} error={aiError} retry={() => quizAnswers ? void generatePlan(quizAnswers, planVariant) : setPage(1)} back={cancelGeneration} />,
-    <AiResult key="result" back={leaveResult} edit={()=>void applyAiPlan()} applying={applying} applyError={applyError} plan={aiPlan} regenerate={regeneratePlan} />,
+    <AiGenerating key={`ai-${aiState}`} pending={aiState === "loading"} error={aiError} retry={() => quizAnswers ? void generatePlan(quizAnswers, planVariant) : setPage(1)} back={cancelGeneration} culture={!!quizAnswers?.cultureEnabled && !!quizAnswers?.birthDate} />,
+    <AiResult key="result" back={leaveResult} edit={()=>void applyAiPlan()} applying={applying} applyError={applyError} plan={aiPlan} regenerate={regeneratePlan} save={saveAiPlanToWorks} saved={aiSaved} quizAnswers={quizAnswers} />,
     <Recommendations batch={recommendationBatch} setBatch={setRecommendationBatch} tab={recommendationTab} setTab={setRecommendationTab} inspiration={openInspiration} key="recommendations" apply={(scheme) => {applyScheme(scheme);setToast(`${scheme.title} 已完整应用`);}} home={() => setPage(0)} diy={() => setPage(5)} quiz={() => setPage(1)} result={() => setPage(3)} hasPlan={!!aiPlan} mine={() => setPage(14)} />,
      <DiyEditor setWristSize={setWristSize} view={editorViews[activeId]} rememberView={view=>{setEditorViews(old=>({...old,[activeId]:view}));}} storageScope={scope} designId={activeId} wristSize={wristSize} key={activeId} back={goBack} preview={() => setPage(9)} beads={diyDesign} setBeads={setDiyDesign} parts={diyParts} setParts={setDiyParts} partPositions={diyPartPositions} setPartPositions={setDiyPartPositions} cord={diyCord} setCord={setDiyCord} toast={setToast} />,
     null,

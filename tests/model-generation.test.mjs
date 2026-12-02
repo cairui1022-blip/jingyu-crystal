@@ -34,6 +34,36 @@ test("公历出生信息服务器验证、明确opt-in且缺时辰不编时柱",
   } finally { f.close(); }
 });
 
+test("文化解读注入服务端五行分析，主珠硬约束喜用/调候并拒绝忌神主珠", async () => {
+  const f = fixture();
+  try {
+    const answers = f.provider.validateAnswers({ ...f.preferences, birthDate: "2000-01-01", cultureEnabled: true }, f.content);
+    const prompt = f.provider.buildPlanMessages(answers, f.content, "");
+    const input = JSON.parse(prompt[1].content);
+    assert.ok(input.traditionalCulture.bazi, "提示词应包含服务端五行分析");
+    assert.equal(input.traditionalCulture.bazi.favorable.join(","), "金,水,木");
+    assert.ok(input.traditionalCulture.recommendedBeads.primary.includes(4), "白水晶应属喜用主色桶");
+    assert.ok(input.traditionalCulture.recommendedBeads.avoid.includes(7), "黄水晶应属忌神桶");
+    assert.match(prompt[0].content, /数量最多的主珠必须从 primary 中选/);
+    assert.match(prompt[0].content, /avoid 不得作为主珠/);
+    const months = f.load("lib/culture").cultureMonths();
+    const cultureReading = { summary: "呼应喜用金水木方向的搭配解读。", themes: months.map(month => ({ month, theme: "整理节奏", suggestion: "以水晶色泽作为审美提醒。" })) };
+    const plan = await f.provider.validatePlan({ ...f.plan, cultureReading }, f.content, answers);
+    assert.ok(plan.cultureReading.bazi, "cultureReading 应带服务端五行分析");
+    assert.equal(plan.cultureReading.bazi.dayMaster.stem, "戊");
+    assert.equal(plan.cultureReading.bazi.strength.level, "身旺");
+    assert.deepEqual([...plan.cultureReading.bazi.conflicts].map(item => item.element), ["火"]);
+    const avoidMain = Array.from({ length: 16 }, () => 7);
+    await assert.rejects(f.provider.validatePlan({ ...f.plan, beads: avoidMain, parts: [], partPositions: [], beadReasons: [{ beadId: 7, reason: "忌神主珠" }], cultureReading }, f.content, answers), error => error.status === 502);
+    const offSet = Array.from({ length: 16 }, (_, index) => index % 2 ? 8 : 7);
+    await assert.rejects(f.provider.validatePlan({ ...f.plan, beads: offSet, parts: [], partPositions: [], beadReasons: [{ beadId: 7, reason: "忌神主珠" }, { beadId: 8, reason: "忌神辅珠" }], cultureReading }, f.content, answers), error => error.status === 502);
+    const fireEarth = structuredClone(f.content);
+    fireEarth.diy.beads = fireEarth.diy.beads.filter(bead => ["紫水晶", "黄水晶"].includes(bead.colorGroup));
+    const fallback = await f.provider.validatePlan({ ...f.plan, beads: Array.from({ length: 16 }, () => 0), parts: [], partPositions: [], beadReasons: [{ beadId: 0, reason: "库缺喜用色系，回退偏好" }], cultureReading }, fireEarth, answers);
+    assert.ok(fallback.cultureReading.bazi, "primary 为空时回退偏好不校验主珠");
+  } finally { f.close(); }
+});
+
 test("settings require editor identity, hide keys and preserve an unchanged key", async () => {
   const f = fixture();
   try {

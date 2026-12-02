@@ -1,4 +1,7 @@
+import type { BaziReading } from "./bazi";
 import type { PreviewCatalog } from "./catalog";
+
+export type { BaziReading };
 
 export type ModelConfig = {
   enabled: boolean;
@@ -29,6 +32,7 @@ export type QuizAnswers = { energies: string[]; style: string; color: string; wr
 export type CultureReading = {
   disclaimer: string;
   calendar: { calendar: "gregorian"; timezone: "Asia/Shanghai"; yearPillar: string; monthPillar: string; dayPillar: string; hourPillar?: string; timeKnown: boolean; convention: string };
+  bazi?: BaziReading;
   summary: string;
   themes: Array<{ month: string; theme: string; suggestion: string }>;
 };

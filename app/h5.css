@@ -460,6 +460,32 @@
 .culture-reading article small { color: #75695e; font-size: 12px; font-variant-numeric: tabular-nums; }
 .culture-reading h4 { margin: 5px 0 6px; color: #51463d; font-size: 15px; line-height: 1.6; }
 .phone-frame .culture-reading .tip { padding: 12px; border-radius: 12px; background: #faf7fc; color: #75695e; font-size: 11px; }
+.phone-frame .bazi-panel { display: grid; gap: 12px; padding: 14px; border: 1px solid #ede2f2; border-radius: 14px; background: #faf7fc; }
+.phone-frame .bazi-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.phone-frame .bazi-head strong { color: #51463d; font-size: 14px; font-weight: 600; }
+.phone-frame .bazi-head span { padding: 4px 10px; border: 1px solid #ede2f2; border-radius: 20px; background: #f7f0fa; color: #75695e; font-size: 11px; }
+.phone-frame .element-bars { display: grid; gap: 7px; }
+.phone-frame .element-bar { display: grid; grid-template-columns: 22px minmax(0,1fr) 40px auto; align-items: center; gap: 8px; }
+.phone-frame .element-bar small { color: #75695e; font-size: 12px; }
+.phone-frame .element-track { height: 8px; overflow: hidden; border-radius: 6px; background: #f0e7f4; }
+.phone-frame .element-track span { display: block; height: 100%; border-radius: 6px; }
+.phone-frame .element-bar em { color: #75695e; font-size: 11px; font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
+.phone-frame .element-bar .day-tag { padding: 1px 6px; border: 1px solid #ede2f2; border-radius: 8px; background: #f7f0fa; color: #75695e; font-size: 10px; font-style: normal; }
+.phone-frame .bazi-chips { display: grid; gap: 8px; }
+.phone-frame .bazi-chip-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 5px; }
+.phone-frame .bazi-chip-row small { flex: 0 0 auto; width: 34px; color: #75695e; font-size: 11px; }
+.phone-frame .bazi-chip-row > span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border: 1px solid #e8dcef; border-radius: 20px; background: #fff; color: #51463d; font-size: 11px; white-space: nowrap; }
+.phone-frame .bazi-chip-row .color-dots { display: inline-flex; gap: 3px; }
+.phone-frame .bazi-chip-row .color-dots i { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(60,50,40,.14); }
+.phone-frame .bazi-chip-row.avoid > span { opacity: .72; }
+.phone-frame .match-strip { display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; padding: 12px 14px; border: 1px solid #e3d9c8; border-radius: 14px; background: #f8f4ec; }
+.phone-frame .match-strip > .ui-icon { flex: 0 0 auto; width: 20px; height: 20px; margin-top: 2px; color: #8a6a4f; }
+.phone-frame .match-strip small { display: block; color: #8a6a4f; font-size: 11px; letter-spacing: .04em; }
+.phone-frame .match-strip p { margin: 2px 0 0; color: #51463d; font-size: 13px; font-weight: 600; line-height: 1.6; }
+.phone-frame .result-prefs { color: #8a6a4f; font-size: 12px; margin: 0 0 4px; }
+.phone-frame .generated-result .result-name .result-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.phone-frame .bazi-conflict { margin: 0; padding: 8px 10px; border: 1px solid #ecdcc8; border-radius: 10px; background: #faf3ea; color: #75695e; font-size: 11px; line-height: 1.7; }
+.phone-frame .bazi-summary { color: #51463d; font-size: 12px; line-height: 1.8; }
 .phone-frame .story-card { display: grid; gap: 14px; margin: 18px 0; background: linear-gradient(145deg,#fffdfd,#f6effb); }
 .phone-frame .story-card > small { color: #75695e; font-size: 10px; letter-spacing: 2px; }
 .phone-frame .story-card .tags { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 7px; margin: 0; }
@@ -497,5 +523,7 @@
   .phone-frame .design-card { grid-template-columns: 78px minmax(0,1fr); gap: 10px; }
   .phone-frame .design-card .product-design { width: 78px; height: 78px; }
   .pillar-row strong { font-size: 14px; }
+  .phone-frame .bazi-panel { padding: 12px; }
+  .phone-frame .element-bar { grid-template-columns: 18px minmax(0,1fr) 36px auto; }
   .phone-frame .profile-actions button,.phone-frame .manage-toolbar button { padding: 10px 8px; }
 }

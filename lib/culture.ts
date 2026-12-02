@@ -1,7 +1,5 @@
 import type { QuizAnswers, CultureReading } from "./ai-types";
-// lunar-javascript has no bundled declarations; keep its narrow API typed here.
-// @ts-expect-error The package publishes JavaScript only.
-import lunar from "lunar-javascript";
+import { baziChart } from "./bazi";
 
 export const CULTURE_DISCLAIMER = "传统文化象征解读，不是科学预测，不保证运势，不构成医疗、投资或人生决策建议。";
 
@@ -24,11 +22,8 @@ export function validateBirth(data: Record<string, unknown>) {
 
 export function cultureCalendar(answers: QuizAnswers): CultureReading["calendar"] | undefined {
   if (!answers.cultureEnabled || !answers.birthDate) return;
-  const [year, month, day] = answers.birthDate.split("-").map(Number);
-  const timeKnown = answers.birthHour !== undefined;
-  const eight = lunar.Solar.fromYmdHms(year, month, day, answers.birthHour ?? 12, 0, 0).getLunar().getEightChar();
-  eight.setSect(2);
-  return { calendar: "gregorian", timezone: "Asia/Shanghai", yearPillar: eight.getYear(), monthPillar: eight.getMonth(), dayPillar: eight.getDay(), ...(timeKnown ? { hourPillar: eight.getTime() } : {}), timeKnown, convention: "节气定年月柱；子正换日；未知时辰以公历当日三柱参考，节气交界月柱可能有差异，不推算时柱" };
+  const chart = baziChart(answers.birthDate, answers.birthHour);
+  return { calendar: "gregorian", timezone: "Asia/Shanghai", yearPillar: chart.yearPillar, monthPillar: chart.monthPillar, dayPillar: chart.dayPillar, ...(chart.hourPillar ? { hourPillar: chart.hourPillar } : {}), timeKnown: chart.timeKnown, convention: "节气定年月柱；子正换日；未知时辰以公历当日三柱参考，节气交界月柱可能有差异，不推算时柱" };
 }
 
 export function cultureMonths(now = new Date()) {
